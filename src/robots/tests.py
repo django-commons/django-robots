@@ -175,6 +175,38 @@ class ViewTest(TestCase):
             content = force_str(response.content)
             self.assertTrue("Sitemap: http://example.com/other/sitemap.xml" in content)
 
+    def test_multiple_rules_same_user_agent_no_blank_line(self):
+        from urllib.robotparser import RobotFileParser
+
+        site = Site.objects.create(domain="multi.example.com")
+        url_one = Url.objects.create(pattern="/one")
+        url_two = Url.objects.create(pattern="/two")
+        rule_one = Rule.objects.create(robot="*")
+        rule_one.disallowed.add(url_one)
+        rule_one.sites.add(site)
+        rule_other = Rule.objects.create(robot="OtherBot")
+        rule_other.disallowed.add(url_one)
+        rule_other.sites.add(site)
+        rule_two = Rule.objects.create(robot="*")
+        rule_two.disallowed.add(url_two)
+        rule_two.sites.add(site)
+
+        request = self.get_request(path="/", user=AnonymousUser(), lang="en")
+        view_obj = RuleList()
+        view_obj.request = request
+        view_obj.current_site = site
+        view_obj.object_list = view_obj.get_queryset()
+        context = view_obj.get_context_data(object_list=view_obj.object_list)
+        response = view_obj.render_to_response(context)
+        response.render()
+        content = force_str(response.content)
+
+        self.assertIn("User-agent: *\nDisallow: /one\nDisallow: /two\n", content)
+        parser = RobotFileParser()
+        parser.parse(content.splitlines())
+        self.assertFalse(parser.can_fetch("*", "/one"))
+        self.assertFalse(parser.can_fetch("*", "/two"))
+
 
 class UrlModelTests(TestCase):
     def test_str(self):

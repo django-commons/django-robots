@@ -57,7 +57,7 @@ class RuleList(ListView):
         return sitemap_urls
 
     def get_queryset(self):
-        return Rule.objects.filter(sites=self.current_site)
+        return Rule.objects.filter(sites=self.current_site).order_by("robot")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
