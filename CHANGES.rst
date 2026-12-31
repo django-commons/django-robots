@@ -5,6 +5,10 @@ master (unreleased)
 -------------------
 *This is where upcoming changes will be.*
 
+- Fix ``RuleList.get_domain()`` treating a bare domain that merely starts
+  with ``http`` (e.g. ``httpbin.example.com``) as already having a scheme,
+  which produced scheme-less ``Sitemap:``/``Host:`` lines in robots.txt.
+
 Breaking change: ``Url.pattern`` now uses ``MaxLengthValidator``
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
