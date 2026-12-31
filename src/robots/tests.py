@@ -175,6 +175,17 @@ class ViewTest(TestCase):
             content = force_str(response.content)
             self.assertTrue("Sitemap: http://example.com/other/sitemap.xml" in content)
 
+    def test_domain_starting_with_http_gets_scheme(self):
+        # A bare domain that merely starts with "http" is not a URL and
+        # must still get a scheme prepended.
+        request = self.get_request(path="/", user=AnonymousUser(), lang="en")
+        view_obj = RuleList()
+        view_obj.request = request
+        view_obj.current_site = Site(domain="httpbin.example.com")
+        self.assertEqual(view_obj.get_domain(), "http://httpbin.example.com")
+        view_obj.current_site = Site(domain="https://sub.example.com")
+        self.assertEqual(view_obj.get_domain(), "https://sub.example.com")
+
 
 class UrlModelTests(TestCase):
     def test_str(self):
