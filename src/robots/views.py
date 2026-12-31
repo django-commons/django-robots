@@ -38,7 +38,7 @@ class RuleList(ListView):
 
     def get_domain(self):
         scheme = self.request.is_secure() and "https" or "http"
-        if not self.current_site.domain.startswith(("http", "https")):
+        if not self.current_site.domain.startswith(("http://", "https://")):
             return "%s://%s" % (scheme, self.current_site.domain)
         return self.current_site.domain
 
@@ -49,7 +49,7 @@ class RuleList(ListView):
             sitemap_url = self.reverse_sitemap_url()
 
             if sitemap_url is not None:
-                if not sitemap_url.startswith(("http", "https")):
+                if not sitemap_url.startswith(("http://", "https://")):
                     sitemap_url = "%s%s" % (self.get_domain(), sitemap_url)
                 if sitemap_url not in sitemap_urls:
                     sitemap_urls.append(sitemap_url)
